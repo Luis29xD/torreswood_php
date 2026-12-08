@@ -1,0 +1,45 @@
+TORRESWOOD (PHP + Apache + MySQL en XAMPP)
+
+INSTALACIÓN NUEVA
+1. Copia la carpeta "torreswood_php" dentro de C:\xampp\htdocs\ y renómbrala a "torreswood".
+2. Abre el Panel de XAMPP y enciende Apache y MySQL.
+3. En http://localhost/phpmyadmin entra a "Importar" y sube bd/torreswood.sql.
+4. Abre http://localhost/torreswood/   (te lleva a la página de inicio de sesión;
+   "Continuar como visitante" abre la página principal)
+
+YA TENÍA LA BASE IMPORTADA
+- En phpMyAdmin, con la base torreswood seleccionada, pestaña SQL, pega el contenido de
+  bd/actualizacion.sql (crea la tabla IntentoLogin del bloqueo por intentos fallidos).
+- No reemplaces includes/conexion.php si ya le pusiste tu puerto (3307).
+
+CUENTAS DE PRUEBA
+  Administrador  dueno@torreswood.com     admin123
+  Vendedor       vendedor@torreswood.com  vendedor123
+  Cliente        cliente@torreswood.com   cliente123
+
+QUÉ HAY EN EL SITIO
+  Público:  principal.php, nosotros.php, catalogo.php, registro.php, index.php (inicio de sesión),
+            recuperar.php, aviso.php
+  Cliente:  cotizacion.php, historial.php (con detalle y descarga en PDF)
+  Personal: panel.php, gestionAdmin.php, ventas.php, clientes.php, inventario.php
+  Solo administrador: producto.php, categorias.php, reportes.php, usuarios.php
+
+DATOS DEL NEGOCIO (confirmar con el dueño)
+  Domicilio, teléfono y horarios: includes/funciones.php (constantes NEGOCIO_*).
+  WhatsApp: constante WHATSAPP en el mismo archivo.
+  Textos de "Quiénes somos" (nosotros.php) y aviso de privacidad (aviso.php): revisarlos.
+
+IMÁGENES
+  Las fotos de los productos se suben desde Productos (administrador) y se guardan en imagenes/.
+  El logotipo es imagenes/logo.svg: reemplázalo por el logo real si lo tienen (mismo nombre).
+
+CONTRASEÑAS OLVIDADAS
+  El sitio no envía correos. El administrador entra a Usuarios y usa "Restablecer".
+
+SEGURIDAD INCLUIDA
+  Token CSRF en todos los formularios, cierre de sesión solo por POST, rol y estado de la cuenta
+  revisados en cada petición, bloqueo de 10 minutos tras 5 intentos fallidos de login,
+  imágenes validadas por contenido y sin ejecución de PHP en imagenes/.
+
+Si cambias la contraseña de root en MySQL, actualiza includes/conexion.php.
+Bootstrap se carga desde internet (CDN): la primera vez necesitas conexión.
