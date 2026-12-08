@@ -86,7 +86,7 @@ function refrescarSesion($pdo) {
 
 // A dónde manda cada rol después de iniciar sesión
 function paginaInicioDeRol($rol) {
-    return ($rol === "Cliente") ? "principal.php" : "panel.php";
+    return ($rol === "Cliente") ? "index.php" : "panel.php";
 }
 
 
