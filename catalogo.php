@@ -36,6 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && $rol === "Cliente") {
 /* ---------- FILTROS (GET) ---------- */
 $buscar    = trim($_GET["buscar"] ?? "");
 $categoria = (int) ($_GET["categoria"] ?? 0);
+$madera    = trim($_GET["madera"] ?? "");
 $soloStock = isset($_GET["solo_stock"]);
 
 // Medidas permitidas en el filtro (4", 8", 10", 12"); lo demás que llegue por la URL se ignora
@@ -61,6 +62,10 @@ if ($categoria > 0) {
     $sql .= " AND p.id_categoria = :categoria";
     $parametros[":categoria"] = $categoria;
 }
+if ($madera !== "") {
+    $sql .= " AND p.tipo_madera = :madera";
+    $parametros[":madera"] = $madera;
+}
 if (count($medidas) > 0) {
     // "4 pulgadas" sí, pero "14 pulgadas" no: por eso la expresión exige que antes del número no haya otro dígito
     $opciones = [];
@@ -79,7 +84,8 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($parametros);
 $productos = $stmt->fetchAll();
 
-$categorias = $pdo->query("SELECT * FROM Categoria ORDER BY nombre")->fetchAll();
+$categorias   = $pdo->query("SELECT * FROM Categoria ORDER BY nombre")->fetchAll();
+$tiposMadera  = $pdo->query("SELECT DISTINCT tipo_madera FROM ProductoMadera WHERE estado = 'Activo' ORDER BY tipo_madera")->fetchAll(PDO::FETCH_COLUMN);
 
 $titulo = "Catálogo";
 require "includes/encabezado.php";
@@ -102,6 +108,16 @@ require "includes/encabezado.php";
         <?php foreach ($categorias as $c): ?>
           <option value="<?= (int) $c["id_categoria"] ?>" <?= ($c["id_categoria"] == $categoria) ? "selected" : "" ?>>
             <?= htmlspecialchars($c["nombre"]) ?>
+          </option>
+        <?php endforeach; ?>
+      </select>
+
+      <label for="madera" class="form-label">Tipo de madera</label>
+      <select id="madera" name="madera" class="form-select mb-2">
+        <option value="">Todas</option>
+        <?php foreach ($tiposMadera as $tm): ?>
+          <option value="<?= htmlspecialchars($tm) ?>" <?= ($tm === $madera) ? "selected" : "" ?>>
+            <?= htmlspecialchars($tm) ?>
           </option>
         <?php endforeach; ?>
       </select>
@@ -167,7 +183,7 @@ require "includes/encabezado.php";
                     </button>
                   </form>
                 <?php elseif ($rol === ""): ?>
-                  <a class="btn btn-outline-dark btn-sm w-100" href="index.php">Inicia sesión para cotizar</a>
+                  <a class="btn btn-outline-dark btn-sm w-100" href="login.php">Inicia sesión para cotizar</a>
                 <?php endif; ?>
               </div>
             </div>
