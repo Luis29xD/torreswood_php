@@ -40,14 +40,16 @@ $total    = $subtotal + $flete;
 /* ---------- ENVIAR LA SOLICITUD ---------- */
 if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["accion"] ?? "") === "enviar") {
 
+    $esRecoger = ($zona === "Recoger en el aserradero");
+
     if (count($lineas) === 0) {
         $errores[] = "Agrega al menos un producto a tu cotización.";
     }
-    if (mb_strlen($direccion) < 5) {
-        $errores[] = "Escribe la dirección de entrega (calle, localidad y municipio).";
-    }
     if (!array_key_exists($zona, ZONAS)) {
         $errores[] = "Elige una zona de entrega de la lista.";
+    }
+    if (!$esRecoger && mb_strlen($direccion) < 5) {
+        $errores[] = "Escribe la dirección de entrega (calle, localidad y municipio).";
     }
     foreach ($lineas as $l) {
         if ($l["cantidad"] > $l["stock"]) {
@@ -56,6 +58,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["accion"] ?? "") === "envia
     }
 
     if (count($errores) === 0) {
+
+        $direccionGuardar = $esRecoger ? "Recoger en el aserradero" : $direccion;
 
         // Transacción: o se guarda TODO (cotización y detalles) o no se guarda nada
         try {
@@ -66,7 +70,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["accion"] ?? "") === "envia
             $pdo->prepare($sql)->execute([
                 ":subtotal"   => $subtotal,
                 ":flete"      => $flete,
-                ":direccion"  => $direccion,
+                ":direccion"  => $direccionGuardar,
                 ":total"      => $total,
                 ":id_usuario" => $_SESSION["id_usuario"],
             ]);
@@ -97,6 +101,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && ($_POST["accion"] ?? "") === "envia
     }
 }
 
+$esRecogerActual = ($zona === "Recoger en el aserradero");
 $titulo = "Mi cotización";
 require "includes/encabezado.php";
 ?>
@@ -153,18 +158,21 @@ require "includes/encabezado.php";
 
     <div class="row g-3">
       <div class="col-md-6">
-        <label for="direccion_envio" class="form-label">Dirección de entrega</label>
-        <input type="text" id="direccion_envio" name="direccion_envio" class="form-control mb-2"
-               value="<?= htmlspecialchars($direccion) ?>" placeholder="Calle, localidad, municipio" minlength="5" required>
-
         <label for="zona_flete" class="form-label">Zona de entrega (flete estimado)</label>
-        <select id="zona_flete" name="zona_flete" class="form-select">
+        <select id="zona_flete" name="zona_flete" class="form-select mb-2">
           <?php foreach (ZONAS as $nombreZona => $costo): ?>
             <option value="<?= $nombreZona ?>" <?= ($nombreZona === $zona) ? "selected" : "" ?>>
               <?= $nombreZona ?>: $<?= $costo ?>
             </option>
           <?php endforeach; ?>
         </select>
+
+        <div id="bloque_direccion" class="<?= $esRecogerActual ? "d-none" : "" ?>">
+          <label for="direccion_envio" class="form-label">Dirección de entrega</label>
+          <input type="text" id="direccion_envio" name="direccion_envio" class="form-control"
+                 value="<?= htmlspecialchars($direccion) ?>" placeholder="Calle, localidad, municipio"
+                 minlength="5" <?= $esRecogerActual ? "" : "required" ?>>
+        </div>
       </div>
 
       <div class="col-md-6">
@@ -183,6 +191,21 @@ require "includes/encabezado.php";
       </div>
     </div>
   </form>
+
+  <script>
+    const selectZona = document.getElementById("zona_flete");
+    const bloqueDireccion = document.getElementById("bloque_direccion");
+    const inputDireccion = document.getElementById("direccion_envio");
+
+    function actualizarCampoDireccion() {
+      const esRecoger = selectZona.value === "Recoger en el aserradero";
+      bloqueDireccion.classList.toggle("d-none", esRecoger);
+      inputDireccion.required = !esRecoger;
+    }
+
+    selectZona.addEventListener("change", actualizarCampoDireccion);
+    actualizarCampoDireccion();
+  </script>
 
 <?php endif; ?>
 

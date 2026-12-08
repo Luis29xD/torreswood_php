@@ -129,7 +129,7 @@ INSERT INTO Rol (nombre, descripcion) VALUES
 
 -- Contraseñas de prueba: admin123, vendedor123 y cliente123
 INSERT INTO Usuario (nombre, correo, contrasena, telefono, id_rol) VALUES
-  ('José Luis Torres',   'dueno@torreswood.com',    '$2b$12$YuecUqsgzlQnlcC4KvaWc.5Caspx1RLfroVIyzpXuOSaGoKwYUDjO',    '7861271755', 1),
+  ('José Luis Torres',   'dueno@torreswood.com',    '$2b$12$YuecUqsgzlQnlcC4KvaWc.5Caspx1RLfroVIyzpXuOSaGoKwYUDjO',    '7861177459', 1),
   ('Vendedor de prueba', 'vendedor@torreswood.com', '$2b$12$xWa2sKNlNJv59k9FG9VqwO8OaTLosKjLvWIyPiQCjj.IYGRkiBLGy', '7860000001', 2),
   ('Cliente de prueba',  'cliente@torreswood.com',  '$2b$12$8N.XFHaTFwaZmAyhqbkzvOmXCZ3JxSPHNng26m6FSuetIXaP5m28a',  '7860000002', 3);
 

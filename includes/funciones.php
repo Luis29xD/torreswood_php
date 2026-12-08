@@ -16,10 +16,10 @@ const ZONAS = [                       // zonas de entrega y su flete estimado (R
     "Foráneo"                  => 600,
 ];
 // WhatsApp del aserradero (52 = México + los 10 dígitos). Cambiar si el número es otro.
-const WHATSAPP = "527861271755";
+const WHATSAPP = "527861177459";
 // Datos del negocio (se usan en Nosotros, pie de página y Aviso de privacidad). Confirmar con el dueño.
 const NEGOCIO_DOMICILIO = "Ramal a Arroyo Seco, Aporo, Michoacán";
-const NEGOCIO_TELEFONO  = "786 127 1755";
+const NEGOCIO_TELEFONO  = "786 117 7459";
 const NEGOCIO_HORARIO   = ["Lunes a viernes" => "8:00 a 18:00", "Sábado" => "8:00 a 14:00", "Domingo" => "Cerrado"];
 const ESTADOS_PRODUCTO   = ["Activo", "Oculto"];
 const ESTADOS_COTIZACION = ["Pendiente", "Aprobada", "En preparación", "Lista", "Rechazada"];
